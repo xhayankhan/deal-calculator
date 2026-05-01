@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deal Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .calculator-container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+        
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        input[type="number"],
+        input[type="text"],
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        input[type="number"]:focus,
+        input[type="text"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .calculate-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+            margin-top: 10px;
+        }
+        
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .calculate-btn:active {
+            transform: translateY(0);
+        }
+        
+        .results {
+            margin-top: 30px;
+            padding: 25px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border-radius: 10px;
+            display: none;
+        }
+        
+        .results.show {
+            display: block;
+            animation: slideIn 0.5s ease;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .mao-result {
+            font-size: 36px;
+            font-weight: bold;
+            color: white;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .result-item {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            backdrop-filter: blur(10px);
+        }
+        
+        .result-label {
+            font-weight: 600;
+        }
+        
+        .result-value {
+            font-weight: bold;
+        }
+        
+        .rehab-note {
+            font-size: 12px;
+            color: #666;
+            font-style: italic;
+            margin-top: 5px;
+        }
+        
+        .comparison {
+            margin-top: 15px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 8px;
+            color: white;
+            font-weight: bold;
+            text-align: center;
+        }
+        
+        .comparison.good {
+            background: rgba(16, 185, 129, 0.3);
+        }
+        
+        .comparison.bad {
+            background: rgba(239, 68, 68, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator-container">
+        <h1>🏠 Real Estate Deal Calculator</h1>
+        <p class="subtitle">Calculate your Maximum Allowable Offer (MAO)</p>
+        
+        <!-- Property Information -->
+        <div class="input-group">
+            <label for="address">Property Address (Optional)</label>
+            <input type="text" id="address" placeholder="123 Main St, City, State">
+        </div>
+        
+        <div class="input-group">
+            <label for="sqft">Square Footage *</label>
+            <input type="number" id="sqft" placeholder="2500" required>
+        </div>
+        
+        <div class="input-group">
+            <label for="arv">ARV (After Repair Value) *</label>
+            <input type="number" id="arv" placeholder="455000" required>
+        </div>
+        
+        <div class="input-group">
+            <label for="askingPrice">Seller's Asking Price (Optional)</label>
+            <input type="number" id="askingPrice" placeholder="300000">
+        </div>
+        
+        <!-- Deal Parameters -->
+        <div class="input-group">
+            <label for="profitMargin">Profit Margin *</label>
+            <select id="profitMargin">
+                <option value="0.70" selected>70% - High Demand Area</option>
+                <option value="0.60">60% - Medium Demand Area</option>
+                <option value="0.50">50% - Lower Demand Area</option>
+                <option value="0.40">40% - Low Demand Area</option>
+                <option value="0.30">30% - Very Low Demand Area</option>
+            </select>
+        </div>
+        
+        <div class="input-group">
+            <label for="rehabType">Rehab Type *</label>
+            <select id="rehabType">
+                <option value="12.50">Low Rehab (Rental-Grade) - $12.50/sqft</option>
+                <option value="20.00">Mid Rehab - $20.00/sqft</option>
+                <option value="35.00" selected>Full Rehab – Interior - $35.00/sqft</option>
+                <option value="40.00">Full Rehab – Interior & Exterior - $40.00/sqft</option>
+                <option value="45.00">Full Rehab + Major Systems - $45.00/sqft</option>
+                <option value="62.00">Gut Job - $62.00/sqft</option>
+            </select>
+            <p class="rehab-note">Selected rate will be multiplied by square footage</p>
+        </div>
+        
+        <!-- Fees -->
+        <div class="input-group">
+            <label for="assignmentFee">Assignment Fee (Your Profit) *</label>
+            <input type="number" id="assignmentFee" value="20000" required>
+        </div>
+        
+        <div class="input-group">
+            <label for="buyerProfit">Buyer's Desired Profit (Optional)</label>
+            <input type="number" id="buyerProfit" value="0" placeholder="0">
+        </div>
+        
+        <button class="calculate-btn" onclick="calculateDeal()">🧮 Calculate MAO</button>
+        
+        <!-- Results Section -->
+        <div id="results" class="results">
+            <div class="mao-result">
+                MAO: $<span id="maoValue">0</span>
+            </div>
+            
+            <div class="result-item">
+                <span class="result-label">📏 Estimated Rehab Cost:</span>
+                <span class="result-value">$<span id="rehabCost">0</span></span>
+            </div>
+            
+            <div class="result-item">
+                <span class="result-label">🏦 Closing Costs (8%):</span>
+                <span class="result-value">$<span id="closingCosts">0</span></span>
+            </div>
+            
+            <div class="result-item">
+                <span class="result-label">💰 Private Money Cost (10%):</span>
+                <span class="result-value">$<span id="privateMoney">0</span></span>
+            </div>
+            
+            <div class="result-item">
+                <span class="result-label">📊 % of ARV:</span>
+                <span class="result-value"><span id="arvPercent">0</span>%</span>
+            </div>
+            
+            <div class="result-item">
+                <span class="result-label">💵 Your Assignment Fee:</span>
+                <span class="result-value">$<span id="yourFee">0</span></span>
+            </div>
+            
+            <div id="comparison" class="comparison" style="display: none;"></div>
+        </div>
+    </div>
+
+    <script>
+        // Get URL parameters if passed from GHL
+        const urlParams = new URLSearchParams(window.location.search);
+        
+        // Pre-fill if data is passed via URL
+        window.onload = function() {
+            if (urlParams.get('sqft')) document.getElementById('sqft').value = urlParams.get('sqft');
+            if (urlParams.get('arv')) document.getElementById('arv').value = urlParams.get('arv');
+            if (urlParams.get('address')) document.getElementById('address').value = urlParams.get('address');
+            if (urlParams.get('asking')) document.getElementById('askingPrice').value = urlParams.get('asking');
+        };
+
+        function calculateDeal() {
+            // Get input values
+            const sqft = parseFloat(document.getElementById('sqft').value) || 0;
+            const arv = parseFloat(document.getElementById('arv').value) || 0;
+            const askingPrice = parseFloat(document.getElementById('askingPrice').value) || 0;
+            const profitMargin = parseFloat(document.getElementById('profitMargin').value);
+            const rehabRate = parseFloat(document.getElementById('rehabType').value);
+            const assignmentFee = parseFloat(document.getElementById('assignmentFee').value) || 20000;
+            const buyerProfit = parseFloat(document.getElementById('buyerProfit').value) || 0;
+            
+            // Validate required fields
+            if (!sqft || !arv) {
+                alert('Please fill in Square Footage and ARV');
+                return;
+            }
+            
+            // Calculations
+            const rehabCost = sqft * rehabRate;
+            const closingCosts = arv * 0.08;
+            const mao = (arv * profitMargin) - rehabCost - assignmentFee - buyerProfit;
+            const privateMoneyCost = (mao + rehabCost) * 0.10;
+            const arvPercent = ((mao / arv) * 100).toFixed(2);
+            
+            // Display results
+            document.getElementById('maoValue').textContent = formatCurrency(mao);
+            document.getElementById('rehabCost').textContent = formatCurrency(rehabCost);
+            document.getElementById('closingCosts').textContent = formatCurrency(closingCosts);
+            document.getElementById('privateMoney').textContent = formatCurrency(privateMoneyCost);
+            document.getElementById('arvPercent').textContent = arvPercent;
+            document.getElementById('yourFee').textContent = formatCurrency(assignmentFee);
+            
+            // Show results
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.classList.add('show');
+            
+            // Compare with asking price if provided
+            const comparisonDiv = document.getElementById('comparison');
+            if (askingPrice > 0) {
+                comparisonDiv.style.display = 'block';
+                if (askingPrice <= mao) {
+                    comparisonDiv.className = 'comparison good';
+                    const profit = mao - askingPrice;
+                    comparisonDiv.innerHTML = `✅ GOOD DEAL! Asking price is $${formatCurrency(profit)} below MAO`;
+                } else {
+                    comparisonDiv.className = 'comparison bad';
+                    const loss = askingPrice - mao;
+                    comparisonDiv.innerHTML = `⚠️ Asking price is $${formatCurrency(loss)} ABOVE MAO`;
+                }
+            } else {
+                comparisonDiv.style.display = 'none';
+            }
+            
+            // Scroll to results
+            resultsDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+        
+        function formatCurrency(num) {
+            return Math.round(num).toLocaleString('en-US');
+        }
+        
+        // Allow Enter key to calculate
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                calculateDeal();
+            }
+        });
+    </script>
+</body>
+</html>
